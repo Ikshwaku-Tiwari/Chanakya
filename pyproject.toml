@@ -1,0 +1,21 @@
+[tool.poetry]
+name = "chanakya"
+version = "0.1.0"
+description = "Agent Chanakya Recruitment Engine"
+authors = ["Ikshwaku Tiwari <trkshee.main@google.com>"]
+
+[tool.poetry.dependencies]
+python = ">=3.10,<4.0"
+fastapi = "*"
+uvicorn = "*"
+langgraph = "*"
+langchain-google-genai = "*"
+pydantic = "*"
+psycopg2-binary = "*"
+python-dotenv = "*"
+sqlmodel = "*"
+pandas = "^2.3.3"
+
+[build-system]
+requires = ["poetry-core"]
+build-backend = "poetry.core.masonry.api"
