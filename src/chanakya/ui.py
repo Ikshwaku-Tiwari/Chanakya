@@ -2,9 +2,12 @@ import streamlit as st
 import requests
 import uuid
 import json
+import os
+
+API_URL = os.getenv("API_URL", "http://localhost:8000/chat")
 
 
-API_URL = "http://localhost:8000/chat"
+#API_URL = "http://localhost:8000/chat"
 st.set_page_config(page_title="Chanakya Dashboard", page_icon="🐘", layout="wide")
 if "messages" not in st.session_state:
     st.session_state.messages = []
