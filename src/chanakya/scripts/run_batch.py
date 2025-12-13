@@ -29,7 +29,6 @@ def run_batch():
         "REJECT": 0,
         "ERROR": 0
     }
-    #initialize batch processing for first 5 applicants.
     for index, row in df.head(5).iterrows():
         applicant_id = row['applicant_id']
         name = row['name']

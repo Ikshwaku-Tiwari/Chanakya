@@ -1,0 +1,5 @@
+applicant_id,decision,notes,timestamp
+app_001,Approve,Diag: Candidate is nervous but passionate about coding. | TB: 810 | CH: 710,2025-12-06T14:58:04.472047
+app_001,Approve,Diag: Confident. Ambitious | TB: 7 | CH: 6,2025-12-09T03:34:40.082764
+app_001,Reject,Diag: Confident | TB: 6 | CH: 5,2025-12-13T04:36:59.194562
+app_001,Approve,Diag: Confident | TB: 7 | CH: 8,2025-12-13T04:44:41.275363

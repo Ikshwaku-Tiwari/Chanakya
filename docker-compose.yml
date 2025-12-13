@@ -1,6 +1,7 @@
 version: '3.8'
 
 services:
+  # The Database
   db:
     image: postgres:15-alpine
     container_name: trkshee_db
@@ -18,6 +19,28 @@ services:
       interval: 10s
       timeout: 5s
       retries: 5
+
+  # AI Application
+  web:
+    build: .
+    container_name: chanakya_app
+    ports:
+      - "8000:8000"
+    environment:
+      - DB_HOST=db  
+      - POSTGRES_USER=admin
+      - POSTGRES_PASSWORD=secret_password
+      - POSTGRES_DB=trkshee_production
+      
+      - GOOGLE_API_KEY=${GOOGLE_API_KEY}
+      - LANGCHAIN_TRACING_V2=${LANGCHAIN_TRACING_V2}
+      - LANGCHAIN_API_KEY=${LANGCHAIN_API_KEY}
+      - LANGCHAIN_PROJECT=${LANGCHAIN_PROJECT}
+    depends_on:
+      db:
+        condition: service_healthy
+    volumes:
+      - .:/app
 
 volumes:
   postgres_data:

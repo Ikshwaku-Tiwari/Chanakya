@@ -7,7 +7,7 @@ from chanakya.agents.nodes.safety import check_safety_node
 from chanakya.agents.nodes.rubric import grade_applicant_node
 from chanakya.agents.edges import route_after_safety, route_after_grading
 
-#Any for applicant to avoid double-validation issues in LangGraph if Pydantic is strict
+
 class GraphState(TypedDict):
     applicant: Any
     safety_report: Optional[SafetyAssessment]
