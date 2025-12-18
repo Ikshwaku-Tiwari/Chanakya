@@ -1,10 +1,12 @@
 import json
+import random
 from langchain_core.messages import SystemMessage, HumanMessage, AIMessage
 from langchain_core.prompts import ChatPromptTemplate
 from chanakya.core.llm import get_llm
 from chanakya.models.interview_state import InterviewState
 from chanakya.tools.challenge_tool import get_challenge
 from chanakya.models.interview import ChallengeRequest
+from src.chanakya.curriculum import identify_track, get_syllabus
 
 def conductor_node(state: InterviewState):
     stage = state.get("current_stage", "IDLE")
@@ -13,13 +15,17 @@ def conductor_node(state: InterviewState):
     
     print(f"   [Node: Conductor] Handling stage: {stage}")
 
-    response_text = ""
-
     if stage == "IDLE":
-        response_text = f"I have loaded the file for **{name}**. \n\n**Simplicity Essay:** \"{applicant.get('simplicity_essay', '')[:100]}...\"\n\nReady for **Part 1: Diagnostic**. Please chat with them. What are your notes?"
+        resume_text = applicant.get("resume_text", "") or applicant.get("simplicity_essay", "")
+        track = identify_track(resume_text)
+        applicant["track"] = track
+        print(f"   [Conductor] Classified candidate as: {track}")
+        response_text = f"I have loaded the file for **{name}**.\n\n**Track:** {track} 🏋️\n**Simplicity Essay:** \"{applicant.get('simplicity_essay', '')[:100]}...\"\n\nReady for **Part 1: Diagnostic**. Please chat with them. What are your notes?"
+        
         return {
             "messages": [AIMessage(content=response_text)],
-            "current_stage": "DIAGNOSTIC"
+            "current_stage": "DIAGNOSTIC",
+            "applicant_data": applicant
         }
 
     elif stage == "DIAGNOSTIC":
@@ -48,21 +54,29 @@ def conductor_node(state: InterviewState):
 
     return {"messages": [AIMessage(content="Error: Unknown Stage")]}
 
-
 def challenge_generator_node(state: InterviewState):
-    print("   [Node: Professor] Generating Unprepared Challenge...")
+    print("   [Node: Professor] Generating Unprepared Challenge from Syllabus...")
     
     applicant = state["applicant_data"]
-    subjects = applicant.get("subjects", [])
     
-    req = ChallengeRequest(subjects=subjects)
-    challenge_output = get_challenge(req)
+    track = applicant.get("track", "General")
+    
+    syllabus = get_syllabus(track)
+    
+    difficulty = "Foundations" 
+    question_pool = syllabus.get(difficulty, syllabus["Foundations"])
+    
+    selected_topic = random.choice(question_pool)
     
     llm = get_llm(temperature=0.7)
     socratic_prompt = f"""
-    Generate 2 'Socratic Questions' an interviewer can ask to test a candidate's depth on this topic: "{challenge_output.topic}".
-    1. A naive 'Why?' question.
+    You are an expert Professor in {track}.
+    The topic is: "{selected_topic}".
+    
+    Generate 2 'Socratic Questions' an interviewer can ask to test a candidate's FIRST PRINCIPLES understanding of this.
+    1. A conceptual 'Why/How' question (Not a definition).
     2. An edge-case question.
+    
     Keep it brief.
     """
     cheat_sheet = llm.invoke(socratic_prompt).content
@@ -70,8 +84,8 @@ def challenge_generator_node(state: InterviewState):
     response_text = f"""
     **Part 3: The Unprepared Challenge**
     
-    **Topic:** {challenge_output.topic}
-    *({challenge_output.subject_category})*
+    **Track:** {track}
+    **Topic:** {selected_topic}
     
     **🕵️‍♂️ Your Cheat Sheet:**
     {cheat_sheet}
@@ -82,5 +96,5 @@ def challenge_generator_node(state: InterviewState):
     return {
         "messages": [AIMessage(content=response_text)],
         "current_stage": "CHALLENGE_ACTIVE",
-        "challenge_topic": challenge_output.topic
+        "challenge_topic": selected_topic
     }
